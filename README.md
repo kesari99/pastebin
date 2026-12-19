@@ -4,7 +4,7 @@ A small Pastebin-like app. Users store a piece of text, get a shareable link,
 and view the text through that link. A paste can optionally expire after a
 number of seconds, after a number of views, or whichever comes first.
 
-Built with Next.js (App Router, TypeScript) and Postgres.
+Built with Next.js (App Router, TypeScript), Postgres, and shadcn/ui on Tailwind CSS.
 
 ## Run locally
 
@@ -89,6 +89,8 @@ local Postgres and Neon.
 ```
 app/api/...            route handlers: parse the request, call the service, respond
 app/p/[id]/page.tsx    HTML view of a paste
+components/            page shell, create form, copy button
+components/ui/         shadcn/ui primitives (button, card, input, ...)
 lib/paste-validation   untrusted JSON -> typed request, or ValidationError
 lib/paste-service      use cases: create, view (counts), preview (does not count)
 lib/paste-repository   PasteRepository interface + Postgres implementation
