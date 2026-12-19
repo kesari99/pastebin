@@ -18,9 +18,10 @@ export const metadata: Metadata = { title: "Paste | Pastebin Lite" };
 // Render on every request so an expired paste is never served from a cache.
 export const dynamic = "force-dynamic";
 
-async function loadPasteOr404(id: string): Promise<PasteView> {
+// Opening the page counts as one view, the same as an API fetch.
+async function viewPasteOr404(id: string): Promise<PasteView> {
   try {
-    return await pasteService.preview(id, clockForRequest(await headers()));
+    return await pasteService.view(id, clockForRequest(await headers()));
   } catch (err) {
     if (err instanceof PasteUnavailableError) notFound();
     throw err;
@@ -34,12 +35,12 @@ function expiryLabel(expiresAt: string | null): string {
 
 function viewsLabel(remainingViews: number | null): string {
   if (remainingViews === null) return "Unlimited views";
-  return `${remainingViews} API ${remainingViews === 1 ? "view" : "views"} left`;
+  return `${remainingViews} ${remainingViews === 1 ? "view" : "views"} left`;
 }
 
 export default async function PastePage({ params }: PageProps<"/p/[id]">) {
   const { id } = await params;
-  const paste = await loadPasteOr404(id);
+  const paste = await viewPasteOr404(id);
 
   return (
     <SiteShell>

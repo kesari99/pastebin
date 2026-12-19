@@ -14,12 +14,6 @@ export class InMemoryPasteRepository implements PasteRepository {
     });
   }
 
-  async findAvailable(id: string, at: Date): Promise<StoredPaste | null> {
-    const paste = this.pastes.get(id);
-    if (!paste || !isAvailable(paste, at)) return null;
-    return { ...paste };
-  }
-
   async consumeView(id: string, at: Date): Promise<StoredPaste | null> {
     const paste = this.pastes.get(id);
     if (!paste || !isAvailable(paste, at)) return null;

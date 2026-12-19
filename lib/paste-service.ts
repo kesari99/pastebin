@@ -34,12 +34,6 @@ export class PasteService {
     const paste = await this.repository.consumeView(id, new Date(clock.nowMs()));
     return toPasteView(requireAvailable(paste));
   }
-
-  // Returns the paste without counting a view.
-  async preview(id: string, clock: Clock): Promise<PasteView> {
-    const paste = await this.repository.findAvailable(id, new Date(clock.nowMs()));
-    return toPasteView(requireAvailable(paste));
-  }
 }
 
 function requireAvailable(paste: StoredPaste | null): StoredPaste {

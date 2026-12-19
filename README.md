@@ -35,7 +35,7 @@ use `DATABASE_URL=postgres://localhost:5432/pastebin`.
 | GET    | `/api/healthz`    | `200 {"ok":true}` when the database is reachable, otherwise `503` |
 | POST   | `/api/pastes`     | Creates a paste, returns `201 {"id","url"}`                       |
 | GET    | `/api/pastes/:id` | Returns the paste as JSON and counts one view                     |
-| GET    | `/p/:id`          | HTML page showing the paste                                       |
+| GET    | `/p/:id`          | HTML page showing the paste; also counts one view                 |
 | GET    | `/`               | Form for creating a paste                                         |
 
 Create request body:
@@ -75,8 +75,8 @@ local Postgres and Neon.
 - **Application-supplied time.** Expiry is compared against a timestamp passed
   in from `lib/time.ts`, never the database's `now()`. That is what makes
   `TEST_MODE` and the `x-test-now-ms` header work.
-- **HTML views are not counted.** Only `GET /api/pastes/:id` consumes a view.
-  The `/p/:id` page checks the same availability rules without incrementing.
+- **Every view counts.** Opening `/p/:id` in a browser and fetching
+  `GET /api/pastes/:id` both consume one view, through the same service call.
 - **Safe rendering.** Paste content is rendered as escaped text inside `<pre>`,
   so pasted HTML or scripts are displayed, not executed.
 - **No hardcoded hosts.** The `url` in the create response is built from the
@@ -92,7 +92,7 @@ app/p/[id]/page.tsx    HTML view of a paste
 components/            page shell, create form, copy button
 components/ui/         shadcn/ui primitives (button, card, input, ...)
 lib/paste-validation   untrusted JSON -> typed request, or ValidationError
-lib/paste-service      use cases: create, view (counts), preview (does not count)
+lib/paste-service      use cases: create a paste, view a paste (counts one view)
 lib/paste-repository   PasteRepository interface + Postgres implementation
 lib/clock              Clock interface, real clock, and per-request test clock
 lib/api                shared error-to-response mapping for route handlers

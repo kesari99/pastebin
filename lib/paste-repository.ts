@@ -5,11 +5,11 @@ import type { NewPaste, StoredPaste } from "./paste";
 // (dependency inversion). Tests supply an in-memory implementation.
 //
 // A paste is "available" at a given time when it has not expired and still
-// has views left. Both lookups return null for anything else.
+// has views left.
 export interface PasteRepository {
   insert(paste: NewPaste): Promise<void>;
-  findAvailable(id: string, at: Date): Promise<StoredPaste | null>;
   // Must check availability and count the view as one atomic step.
+  // Returns null when the paste is not available.
   consumeView(id: string, at: Date): Promise<StoredPaste | null>;
 }
 
@@ -43,14 +43,6 @@ export class PostgresPasteRepository implements PasteRepository {
        VALUES ($1, $2, $3, $4, $5)`,
       [paste.id, paste.content, paste.createdAt, paste.expiresAt, paste.maxViews]
     );
-  }
-
-  async findAvailable(id: string, at: Date): Promise<StoredPaste | null> {
-    const rows = await query<PasteRow>(
-      `SELECT ${RETURNED_COLUMNS} FROM pastes WHERE ${IS_AVAILABLE}`,
-      [id, at]
-    );
-    return rows.length === 0 ? null : toStoredPaste(rows[0]);
   }
 
   // The availability check and the increment are one UPDATE statement, so two

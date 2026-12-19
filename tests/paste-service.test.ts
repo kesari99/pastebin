@@ -62,22 +62,6 @@ describe("PasteService", () => {
     await expect(service.view(id, atStart)).rejects.toThrow(PasteUnavailableError);
   });
 
-  it("does not count a preview as a view", async () => {
-    const id = await service.create({ content: "x", ttlSeconds: null, maxViews: 1 }, atStart);
-
-    await service.preview(id, atStart);
-    await service.preview(id, atStart);
-
-    expect((await service.view(id, atStart)).remaining_views).toBe(0);
-  });
-
-  it("refuses a preview once views are used up", async () => {
-    const id = await service.create({ content: "x", ttlSeconds: null, maxViews: 1 }, atStart);
-    await service.view(id, atStart);
-
-    await expect(service.preview(id, atStart)).rejects.toThrow(PasteUnavailableError);
-  });
-
   it("expires by time even when views remain", async () => {
     const id = await service.create({ content: "x", ttlSeconds: 10, maxViews: 5 }, atStart);
 
